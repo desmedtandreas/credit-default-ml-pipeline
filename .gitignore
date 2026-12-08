@@ -1,0 +1,25 @@
+# Data never goes into the repository
+data/*
+!data/.gitkeep
+
+# Training outputs
+artifacts/
+catboost_info/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# Notebooks and editors
+.ipynb_checkpoints/
+*.ipynb
+.vscode/
+.idea/
+.DS_Store

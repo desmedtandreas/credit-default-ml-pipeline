@@ -1,0 +1,125 @@
+# Configuration of the credit default pipeline.
+# Paths are relative to the repository root.
+
+data:
+  train_path: data/train.csv
+  scoring_path: data/scoring.csv
+  target: default_flag
+  id_column: loan_id
+
+split:
+  test_size: 0.2
+  random_state: 42
+
+features:
+  combined_code_columns:
+    - education_level
+    - marital_status
+    - employment_status
+    - profession_category
+    - residence_status
+    - income_source
+  application_date_column: application_date
+  maturity_date_column: maturity_date
+  amount_column: applied_amount
+  relationship_columns:
+    - private_account_active_months
+    - business_account_active_months
+  profit_column: profit_before_tax
+  loss_column: loss_for_year
+  drop_columns: []
+
+pruning:
+  max_missing_ratio: 0.8
+  drop_constant: true
+  drop_duplicates: true
+
+evaluation:
+  cv_folds: 5
+
+stacking:
+  base_models: [xgboost, lightgbm, catboost]
+  cv_folds: 5
+
+models:
+  xgboost:
+    n_estimators: 600
+    learning_rate: 0.02
+    max_depth: 4
+    min_child_weight: 5
+    subsample: 0.7
+    colsample_bytree: 0.6
+    gamma: 0.2
+    reg_lambda: 2.0
+    tree_method: hist
+    eval_metric: auc
+    n_jobs: -1
+  lightgbm:
+    n_estimators: 600
+    learning_rate: 0.02
+    num_leaves: 15
+    max_depth: 5
+    min_child_samples: 30
+    subsample: 0.7
+    subsample_freq: 1
+    colsample_bytree: 0.6
+    reg_lambda: 2.0
+    n_jobs: -1
+    verbose: -1
+  catboost:
+    iterations: 800
+    learning_rate: 0.03
+    depth: 6
+    l2_leaf_reg: 6
+    rsm: 0.7
+    bootstrap_type: Bernoulli
+    subsample: 0.8
+    verbose: 0
+    allow_writing_files: false
+  random_forest:
+    n_estimators: 500
+    max_depth: 12
+    min_samples_leaf: 5
+    max_features: sqrt
+    n_jobs: -1
+
+# Search spaces for `--tune`. Each base model is tuned separately on the
+# training set with randomized search and stratified cross-validation; the best
+# parameters then replace the defaults above in the stacked model.
+# Distributions: {uniform: [low, high]}, {loguniform: [low, high]},
+# {randint: [low, high]} (high exclusive) or a list of values.
+tuning:
+  n_iter: 25
+  cv_folds: 5
+  search_spaces:
+    xgboost:
+      n_estimators: {randint: [200, 1000]}
+      learning_rate: {loguniform: [0.005, 0.1]}
+      max_depth: {randint: [2, 7]}
+      min_child_weight: {randint: [1, 10]}
+      subsample: {uniform: [0.5, 1.0]}
+      colsample_bytree: {uniform: [0.4, 1.0]}
+      gamma: {uniform: [0.0, 1.0]}
+      reg_lambda: {loguniform: [0.1, 10.0]}
+    lightgbm:
+      n_estimators: {randint: [200, 1000]}
+      learning_rate: {loguniform: [0.005, 0.1]}
+      num_leaves: {randint: [7, 63]}
+      min_child_samples: {randint: [10, 100]}
+      subsample: {uniform: [0.5, 1.0]}
+      colsample_bytree: {uniform: [0.4, 1.0]}
+      reg_lambda: {loguniform: [0.1, 10.0]}
+    catboost:
+      iterations: {randint: [300, 1200]}
+      learning_rate: {loguniform: [0.01, 0.1]}
+      depth: {randint: [4, 9]}
+      l2_leaf_reg: {loguniform: [1.0, 20.0]}
+      rsm: {uniform: [0.4, 1.0]}
+    random_forest:
+      n_estimators: {randint: [200, 800]}
+      max_depth: [6, 9, 12, 16, null]
+      min_samples_leaf: {randint: [1, 20]}
+      max_features: [sqrt, 0.3, 0.5]
+
+output:
+  dir: artifacts
