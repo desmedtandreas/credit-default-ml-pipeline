@@ -2,7 +2,6 @@
 
 [![CI](https://github.com/desmedtandreas/credit-default-ml-pipeline/actions/workflows/ci.yml/badge.svg)](https://github.com/desmedtandreas/credit-default-ml-pipeline/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
-![License](https://img.shields.io/badge/license-MIT-green)
 
 A reproducible machine learning pipeline that predicts the probability that a loan will default, based on loan characteristics, applicant information, company financials and account behaviour. The model is a **stacked ensemble of XGBoost, LightGBM and CatBoost** with a logistic regression on top, optimised and evaluated on **ROC AUC**.
 
@@ -146,7 +145,3 @@ credit-default-ml-pipeline/
 ## Tech stack
 
 Python · pandas · NumPy · scikit-learn · XGBoost · LightGBM · CatBoost · SciPy · Matplotlib · pytest · Ruff · GitHub Actions
-
-## License
-
-[MIT](LICENSE)
